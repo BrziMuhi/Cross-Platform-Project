@@ -1,6 +1,6 @@
-import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { useTheme } from '@/hooks/use-theme';
+import { Link, Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 
 export default function RootLayout() {
   const theme = useTheme();
@@ -12,10 +12,23 @@ export default function RootLayout() {
         screenOptions={{
           headerStyle: { backgroundColor: theme.background },
           headerTintColor: theme.text,
+          headerTitleStyle: { color: theme.text },
+          headerShadowVisible: false,
           contentStyle: { backgroundColor: theme.background },
         }}
       >
-        <Stack.Screen name="index" options={{ title: 'MySalah' }} />
+        <Stack.Screen
+          name="index"
+          options={{
+            title: 'MySalah',
+            headerRight: () => (
+              <Link href="/about" style={{ color: theme.primary, fontSize: 16 }}>
+                About
+              </Link>
+            ),
+          }}
+        />
+        <Stack.Screen name="about" options={{ title: 'About' }} />
       </Stack>
     </>
   );
