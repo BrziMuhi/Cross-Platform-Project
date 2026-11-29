@@ -1,10 +1,11 @@
 import EmptyState from '@/components/EmptyState';
+import FilterChip from '@/components/FilterChip';
 import PrayerCard from '@/components/PrayerCard';
 import SummaryRow from '@/components/SummaryRow';
 import { FontSize, Radius, Spacing } from '@/constants/theme';
 import { fetchPrayers } from '@/data/api';
 import { useTheme } from '@/hooks/use-theme';
-import type { Prayer } from '@/types';
+import type { Prayer, PrayerCategory } from '@/types';
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
@@ -18,6 +19,14 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type Status = 'loading' | 'error' | 'ready';
+type Filter = 'all' | PrayerCategory;
+
+const FILTERS: { value: Filter; label: string }[] = [
+  { value: 'all', label: 'All' },
+  { value: 'obligatory', label: 'obligatory' },
+  { value: 'custom', label: 'custom' },
+  { value: 'qada', label: 'qada' },
+];
 
 export default function HomeScreen() {
   const theme = useTheme();
@@ -30,6 +39,10 @@ export default function HomeScreen() {
   const [status, setStatus] = useState<Status>('loading');
   const [attempt, setAttempt] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
+  const [filter, setFilter] = useState<Filter>('all');
+
+  const visible =
+    filter === 'all' ? prayers : prayers.filter((p) => p.category === filter);
 
   useEffect(() => {
     let ignore = false;
@@ -104,7 +117,7 @@ export default function HomeScreen() {
       numColumns={columns}
       columnWrapperStyle={columns > 1 ? { gap: Spacing.md } : undefined}
       style={{ backgroundColor: theme.background }}
-      data={prayers}
+      data={visible}
       keyExtractor={(prayer) => prayer.id}
       refreshing={refreshing}
       onRefresh={refresh}
@@ -117,14 +130,31 @@ export default function HomeScreen() {
             My Daily Prayers
           </Text>
           <SummaryRow prayers={prayers} />
+          <View style={styles.chipRow}>
+            {FILTERS.map((f) => (
+              <FilterChip
+                key={f.value}
+                label={f.label}
+                selected={filter === f.value}
+                onPress={() => setFilter(f.value)}
+              />
+            ))}
+          </View>
         </View>
       }
       ListHeaderComponentStyle={{ marginBottom: Spacing.md }}
       ListEmptyComponent={
-        <EmptyState
-          title="No prayers yet"
-          message="Your prayers will appear here."
-        />
+        filter === 'all' ? (
+          <EmptyState
+            title="No prayers yet"
+            message="Your prayers will appear here."
+          />
+        ) : (
+          <EmptyState
+            title={`No ${filter} prayers`}
+            message="Choose another category."
+          />
+        )
       }
       ItemSeparatorComponent={() => <View style={{ height: Spacing.md }} />}
       contentContainerStyle={{
@@ -143,6 +173,11 @@ const styles = StyleSheet.create({
   heading: {
     fontSize: FontSize.hero,
     fontWeight: 'bold',
+  },
+  chipRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: Spacing.sm,
   },
   center: {
     flex: 1,
