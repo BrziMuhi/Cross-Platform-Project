@@ -6,6 +6,9 @@ built for the Cross-Platform Development course at International Burch Universit
 ## Features
 
 - Light and dark theme from shared design tokens
+- Mark every prayer with one tap: **✓ On time**, **◷ Late** or **✕ Missed**
+  (tap the selected button again to clear it back to *Not marked yet*)
+- Summary row counts On time / Late / Missed / Not marked for the selected day
 - Prayer history tracker on the home screen
   - Week strip that expands into a full month calendar
   - Each day coloured by how many of the 5 obligatory prayers were completed (with a legend)

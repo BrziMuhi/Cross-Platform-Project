@@ -1,3 +1,4 @@
+import { STATUS_TEXT } from '@/constants/status';
 import { FontSize, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import type { Prayer } from '@/types';
@@ -18,7 +19,7 @@ export default function PrayerDetails({ prayer }: PrayerDetailsProps) {
     { label: 'Category', value: prayer.category },
     { label: 'Date', value: prayer.date },
     { label: 'Description', value: prayer.description },
-    { label: 'Status', value: prayer.completed ? 'Completed' : 'Not completed' },
+    { label: 'Status', value: STATUS_TEXT[prayer.status] },
     ...(prayer.notes ? [{ label: 'Notes', value: prayer.notes }] : []),
   ];
 

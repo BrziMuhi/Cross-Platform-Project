@@ -1,3 +1,4 @@
+import { isPrayed } from '@/constants/status';
 import { FontSize, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import type { Prayer } from '@/types';
@@ -48,7 +49,7 @@ export default function PrayerCalendar({
     if (prayer.category !== 'obligatory') continue;
     const day = stats.get(prayer.date) ?? { done: 0, total: 0 };
     day.total += 1;
-    if (prayer.completed) day.done += 1;
+    if (isPrayed(prayer)) day.done += 1;
     stats.set(prayer.date, day);
   }
 
@@ -83,7 +84,7 @@ export default function PrayerCalendar({
     const isFuture = key > today;
     const date = fromDateKey(key);
     const label = s
-      ? `${formatLongDate(key)}, ${s.done} of ${s.total} prayers completed`
+      ? `${formatLongDate(key)}, ${s.done} of ${s.total} prayers prayed`
       : formatLongDate(key);
 
     return (

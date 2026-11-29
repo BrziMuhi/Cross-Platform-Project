@@ -6,7 +6,7 @@ import SummaryRow from '@/components/SummaryRow';
 import { FontSize, Radius, Spacing } from '@/constants/theme';
 import { fetchPrayers } from '@/data/api';
 import { useTheme } from '@/hooks/use-theme';
-import type { Prayer, PrayerCategory } from '@/types';
+import type { Prayer, PrayerCategory, PrayerStatus } from '@/types';
 import { formatLongDate, todayKey } from '@/utils/date';
 import { useEffect, useState } from 'react';
 import {
@@ -107,6 +107,10 @@ export default function HomeScreen() {
     ]);
   }
 
+  function changeStatus(id: string, status: PrayerStatus) {
+    setPrayers((list) => list.map((p) => (p.id === id ? { ...p, status } : p)));
+  }
+
   async function refresh() {
     setRefreshing(true);
     try {
@@ -165,6 +169,7 @@ export default function HomeScreen() {
           prayer={item}
           style={{ width: cardWidth }}
           onLongPress={() => confirmDelete(item)}
+          onChangeStatus={(status) => changeStatus(item.id, status)}
         />
       )}
       ListHeaderComponent={

@@ -1,4 +1,4 @@
-import type { Prayer, PrayerCategory } from '@/types';
+import type { Prayer, PrayerCategory, PrayerStatus } from '@/types';
 import { addDays, toDateKey } from '@/utils/date';
 
 // Mock history: the last 60 days of prayers, generated so the calendar
@@ -52,19 +52,26 @@ function buildHistory(): Prayer[] {
         name: `Qada – ${name}`,
         category: 'qada',
         date,
-        completed: chance(`${date}-qada-${name}`) < 0.6,
+        status: !isToday && chance(`${date}-qada-${name}`) < 0.6 ? 'onTime' : 'pending',
         description: `Make-up for a missed ${name} prayer`,
         photoUrl: 'https://picsum.photos/seed/qada/600/400',
       });
     }
     missedYesterday = [];
 
-    for (const item of DAILY) {
-      const rate = item.category === 'obligatory' ? 0.85 : 0.6;
+    DAILY.forEach((item, index) => {
+      const obligatory = item.category === 'obligatory';
       const roll = chance(`${date}-${item.name}`);
-      const completed = roll < rate;
+      const onTimeRate = obligatory ? 0.7 : 0.5;
+      const lateRate = obligatory ? 0.85 : 0.6;
 
-      if (!completed && item.category === 'obligatory' && !isToday) {
+      let status: PrayerStatus =
+        roll < onTimeRate ? 'onTime' : roll < lateRate ? 'late' : 'missed';
+
+      // Today: only the first three prayers are marked, the rest are still open.
+      if (isToday && (!obligatory || index >= 3)) status = 'pending';
+
+      if (status === 'missed' && obligatory && !isToday) {
         missedYesterday.push(item.name);
       }
 
@@ -74,12 +81,12 @@ function buildHistory(): Prayer[] {
         name: item.name,
         category: item.category,
         date,
-        completed,
+        status,
         description: item.description,
         photoUrl: `https://picsum.photos/seed/${item.seed}/600/400`,
-        ...(completed && roll < 0.08 ? { notes: 'Prayed in the mosque' } : {}),
+        ...(status === 'onTime' && roll < 0.08 ? { notes: 'Prayed in the mosque' } : {}),
       });
-    }
+    });
   }
 
   return list;
