@@ -1,3 +1,4 @@
+import EmptyState from '@/components/EmptyState';
 import PrayerCard from '@/components/PrayerCard';
 import SummaryRow from '@/components/SummaryRow';
 import { FontSize, Spacing } from '@/constants/theme';
@@ -33,8 +34,15 @@ export default function HomeScreen() {
         </View>
       }
       ListHeaderComponentStyle={{ marginBottom: Spacing.md }}
+      ListEmptyComponent={
+        <EmptyState
+          title="No prayers yet"
+          message="Your prayers will appear here."
+        />
+      }
       ItemSeparatorComponent={() => <View style={{ height: Spacing.md }} />}
       contentContainerStyle={{
+        flexGrow: 1,
         padding: Spacing.md,
         paddingBottom: Spacing.md + insets.bottom,
       }}
