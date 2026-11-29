@@ -1,11 +1,23 @@
 import EmptyState from '@/components/EmptyState';
 import PrayerCard from '@/components/PrayerCard';
 import SummaryRow from '@/components/SummaryRow';
-import { FontSize, Spacing } from '@/constants/theme';
-import { prayers } from '@/data/prayers';
+import { FontSize, Radius, Spacing } from '@/constants/theme';
+import { fetchPrayers } from '@/data/api';
 import { useTheme } from '@/hooks/use-theme';
-import { FlatList, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import type { Prayer } from '@/types';
+import { useEffect, useState } from 'react';
+import {
+  ActivityIndicator,
+  FlatList,
+  Pressable,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+type Status = 'loading' | 'error' | 'ready';
 
 export default function HomeScreen() {
   const theme = useTheme();
@@ -13,6 +25,65 @@ export default function HomeScreen() {
   const { width } = useWindowDimensions();
   const columns = width >= 900 ? 3 : width >= 600 ? 2 : 1;
   const cardWidth = (width - 2 * Spacing.md - (columns - 1) * Spacing.md) / columns;
+
+  const [prayers, setPrayers] = useState<Prayer[]>([]);
+  const [status, setStatus] = useState<Status>('loading');
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    let ignore = false;
+
+    fetchPrayers()
+      .then((data) => {
+        if (!ignore) {
+          setPrayers(data);
+          setStatus('ready');
+        }
+      })
+      .catch(() => {
+        if (!ignore) setStatus('error');
+      });
+
+    return () => {
+      ignore = true;
+    };
+  }, [attempt]);
+
+  function retry() {
+    setStatus('loading');
+    setAttempt((a) => a + 1);
+  }
+
+  if (status === 'loading') {
+    return (
+      <View style={[styles.center, { backgroundColor: theme.background }]}>
+        <ActivityIndicator size="large" color={theme.primary} />
+      </View>
+    );
+  }
+
+  if (status === 'error') {
+    return (
+      <View style={[styles.center, { backgroundColor: theme.background }]}>
+        <Text style={[styles.errorText, { color: theme.text }]}>
+          Could not load prayers
+        </Text>
+        <Pressable
+          onPress={retry}
+          accessibilityRole="button"
+          style={({ pressed }) => [
+            styles.button,
+            { backgroundColor: theme.primary },
+            pressed && { opacity: 0.7 },
+          ]}
+        >
+          <Text style={[styles.buttonText, { color: theme.onPrimary }]}>
+            Try again
+          </Text>
+        </Pressable>
+      </View>
+    );
+  }
 
   return (
     <FlatList
@@ -57,5 +128,25 @@ const styles = StyleSheet.create({
   heading: {
     fontSize: FontSize.hero,
     fontWeight: 'bold',
+  },
+  center: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Spacing.md,
+    padding: Spacing.lg,
+  },
+  errorText: {
+    fontSize: FontSize.body,
+    textAlign: 'center',
+  },
+  button: {
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: Spacing.sm,
+    borderRadius: Radius.pill,
+  },
+  buttonText: {
+    fontSize: FontSize.body,
+    fontWeight: '600',
   },
 });
