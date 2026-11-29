@@ -29,6 +29,7 @@ export default function HomeScreen() {
   const [prayers, setPrayers] = useState<Prayer[]>([]);
   const [status, setStatus] = useState<Status>('loading');
   const [attempt, setAttempt] = useState(0);
+  const [refreshing, setRefreshing] = useState(false);
 
   useEffect(() => {
     let ignore = false;
@@ -52,6 +53,18 @@ export default function HomeScreen() {
   function retry() {
     setStatus('loading');
     setAttempt((a) => a + 1);
+  }
+
+  async function refresh() {
+    setRefreshing(true);
+    try {
+      const data = await fetchPrayers();
+      setPrayers(data);
+    } catch {
+      // Keep the old items visible if the refresh fails.
+    } finally {
+      setRefreshing(false);
+    }
   }
 
   if (status === 'loading') {
@@ -93,6 +106,8 @@ export default function HomeScreen() {
       style={{ backgroundColor: theme.background }}
       data={prayers}
       keyExtractor={(prayer) => prayer.id}
+      refreshing={refreshing}
+      onRefresh={refresh}
       renderItem={({ item }) => (
         <PrayerCard prayer={item} style={{ width: cardWidth }} />
       )}
