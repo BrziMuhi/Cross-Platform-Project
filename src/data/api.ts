@@ -15,3 +15,8 @@ export async function fetchPrayers(options: { fail?: boolean } = {}): Promise<Pr
   if (options.fail) throw new Error('Could not load prayers');
   return prayers;
 }
+
+/** Route params are always strings, and the mock ids are strings too. */
+export function getPrayer(id: string): Prayer | undefined {
+  return prayers.find((prayer) => prayer.id === id);
+}
