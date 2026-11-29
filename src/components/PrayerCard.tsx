@@ -8,6 +8,7 @@ import type { StyleProp, ViewStyle } from 'react-native';
 type PrayerCardProps = {
   prayer: Prayer;
   style?: StyleProp<ViewStyle>;
+  onPress?: () => void;
   onLongPress?: () => void;
   onChangeStatus?: (status: PrayerStatus) => void;
 };
@@ -15,6 +16,7 @@ type PrayerCardProps = {
 export default function PrayerCard({
   prayer,
   style,
+  onPress,
   onLongPress,
   onChangeStatus,
 }: PrayerCardProps) {
@@ -37,11 +39,11 @@ export default function PrayerCard({
       ]}
     >
       <Pressable
-        onPress={() => console.log('Open', prayer.id)}
+        onPress={onPress}
         onLongPress={onLongPress}
         accessibilityRole="button"
         accessibilityLabel={`${prayer.name}, ${prayer.description}, ${categoryLabel}, ${statusLabel}`}
-        accessibilityHint="Long press to delete"
+        accessibilityHint="Opens the prayer. Long press to delete."
         android_ripple={{ color: theme.border }}
         style={({ pressed }) => pressed && styles.pressed}
       >

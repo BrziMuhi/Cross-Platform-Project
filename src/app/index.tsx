@@ -8,6 +8,7 @@ import { fetchPrayers } from '@/data/api';
 import { useTheme } from '@/hooks/use-theme';
 import type { Prayer, PrayerCategory, PrayerStatus } from '@/types';
 import { formatLongDate, todayKey } from '@/utils/date';
+import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
@@ -40,6 +41,7 @@ const SORTS: { value: Sort; label: string }[] = [
 
 export default function HomeScreen() {
   const theme = useTheme();
+  const router = useRouter();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const columns = width >= 900 ? 3 : width >= 600 ? 2 : 1;
@@ -167,6 +169,9 @@ export default function HomeScreen() {
         <PrayerCard
           prayer={item}
           style={{ width: cardWidth }}
+          onPress={() =>
+            router.push({ pathname: '/prayer/[id]', params: { id: item.id } })
+          }
           onLongPress={() => confirmDelete(item)}
           onChangeStatus={(status) => changeStatus(item.id, status)}
         />
