@@ -1,11 +1,25 @@
 import EmptyState from '@/components/EmptyState';
 import PrayerDetails from '@/components/PrayerDetails';
+import { FontSize, Radius, Spacing } from '@/constants/theme';
 import { getPrayer } from '@/data/api';
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { useTheme } from '@/hooks/use-theme';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { Pressable, StyleSheet, Text } from 'react-native';
 
 export default function PrayerDetailsScreen() {
+  const theme = useTheme();
+  const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const prayer = getPrayer(id);
+
+  function backToList() {
+    // Opened directly from its address there is no history to go back to.
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/');
+    }
+  }
 
   if (!prayer) {
     return (
@@ -22,7 +36,39 @@ export default function PrayerDetailsScreen() {
   return (
     <>
       <Stack.Screen options={{ title: prayer.name }} />
-      <PrayerDetails prayer={prayer} />
+      <PrayerDetails
+        prayer={prayer}
+        footer={
+          <Pressable
+            onPress={backToList}
+            accessibilityRole="button"
+            style={({ pressed }) => [
+              styles.button,
+              { borderColor: theme.primary },
+              pressed && { opacity: 0.6 },
+            ]}
+          >
+            <Text style={[styles.buttonText, { color: theme.primary }]}>
+              Back to the list
+            </Text>
+          </Pressable>
+        }
+      />
     </>
   );
 }
+
+const styles = StyleSheet.create({
+  button: {
+    marginTop: Spacing.sm,
+    minHeight: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1.5,
+    borderRadius: Radius.pill,
+  },
+  buttonText: {
+    fontSize: FontSize.body,
+    fontWeight: '600',
+  },
+});

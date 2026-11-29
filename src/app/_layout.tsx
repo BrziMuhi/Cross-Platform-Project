@@ -30,6 +30,7 @@ export default function RootLayout() {
         />
         <Stack.Screen name="about" options={{ title: 'About' }} />
         <Stack.Screen name="prayer/[id]" options={{ title: '' }} />
+        <Stack.Screen name="+not-found" options={{ title: 'Not found' }} />
       </Stack>
     </>
   );
