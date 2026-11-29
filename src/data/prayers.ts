@@ -1,77 +1,88 @@
+import type { Prayer, PrayerCategory } from '@/types';
+import { addDays, toDateKey } from '@/utils/date';
 
-import type { Prayer } from '@/types';
+// Mock history: the last 60 days of prayers, generated so the calendar
+// tracker has something to show. The same dates always give the same
+// results, so the data does not change between reloads.
 
-export const prayers: Prayer[] = [
-  {
-    id: '1',
-    userId: 'demo-user',
-    name: 'Fajr',
-    category: 'obligatory',
-    date: '2026-11-08',
-    completed: true,
-    description: 'Morning prayer',
-    photoUrl: 'https://picsum.photos/seed/fajr/600/400',
-    notes: 'Completed on time',
-  },
-  {
-    id: '2',
-    userId: 'demo-user',
-    name: 'Dhuhr',
-    category: 'obligatory',
-    date: '2026-11-08',
-    completed: true,
-    description: 'Midday prayer',
-    photoUrl: 'https://picsum.photos/seed/dhuhr/600/400',
-  },
-  {
-    id: '3',
-    userId: 'demo-user',
-    name: 'Asr',
-    category: 'obligatory',
-    date: '2026-11-08',
-    completed: true,
-    description: 'Afternoon prayer',
-    photoUrl: 'https://picsum.photos/seed/asr/600/400',
-  },
-  {
-    id: '4',
-    userId: 'demo-user',
-    name: 'Maghrib',
-    category: 'obligatory',
-    date: '2026-11-08',
-    completed: true,
-    description: 'Sunset prayer',
-    photoUrl: 'https://picsum.photos/seed/maghrib/600/400',
-  },
-  {
-    id: '5',
-    userId: 'demo-user',
-    name: 'Isha',
-    category: 'obligatory',
-    date: '2026-11-08',
-    completed: false,
-    description: 'Night prayer',
-    photoUrl: 'https://picsum.photos/seed/isha/600/400',
-  },
-  {
-    id: '6',
-    userId: 'demo-user',
-    name: 'Morning Adhkar',
-    category: 'custom',
-    date: '2026-11-08',
-    completed: true,
-    description: 'Daily morning remembrance',
-    photoUrl: 'https://picsum.photos/seed/adhkar/600/400',
-  },
-  {
-    id: '7',
-    userId: 'demo-user',
-    name: 'Quran Reading',
-    category: 'custom',
-    date: '2026-11-08',
-    completed: false,
-    description: 'Read five pages of the Quran',
-    photoUrl: 'https://picsum.photos/seed/quran/600/400',
-    notes: 'Continue from yesterday',
-  },
+const DAYS_OF_HISTORY = 60;
+const USER_ID = 'demo-user';
+
+type DailyItem = {
+  name: string;
+  category: PrayerCategory;
+  description: string;
+  seed: string;
+};
+
+const DAILY: DailyItem[] = [
+  { name: 'Fajr', category: 'obligatory', description: 'Morning prayer', seed: 'fajr' },
+  { name: 'Dhuhr', category: 'obligatory', description: 'Midday prayer', seed: 'dhuhr' },
+  { name: 'Asr', category: 'obligatory', description: 'Afternoon prayer', seed: 'asr' },
+  { name: 'Maghrib', category: 'obligatory', description: 'Sunset prayer', seed: 'maghrib' },
+  { name: 'Isha', category: 'obligatory', description: 'Night prayer', seed: 'isha' },
+  { name: 'Morning Adhkar', category: 'custom', description: 'Daily morning remembrance', seed: 'adhkar' },
+  { name: 'Quran Reading', category: 'custom', description: 'Read five pages of the Quran', seed: 'quran' },
 ];
+
+/** A stable pseudo-random number in [0, 1) for a piece of text. */
+function chance(text: string): number {
+  let hash = 2166136261;
+  for (let i = 0; i < text.length; i++) {
+    hash ^= text.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return (hash >>> 0) / 4294967296;
+}
+
+function buildHistory(): Prayer[] {
+  const today = new Date();
+  const list: Prayer[] = [];
+  let missedYesterday: string[] = [];
+
+  for (let offset = DAYS_OF_HISTORY - 1; offset >= 0; offset--) {
+    const date = toDateKey(addDays(today, -offset));
+    const isToday = offset === 0;
+
+    // Make-up (qada) prayers for the obligatory prayers missed the day before.
+    for (const name of missedYesterday) {
+      list.push({
+        id: String(list.length + 1),
+        userId: USER_ID,
+        name: `Qada – ${name}`,
+        category: 'qada',
+        date,
+        completed: chance(`${date}-qada-${name}`) < 0.6,
+        description: `Make-up for a missed ${name} prayer`,
+        photoUrl: 'https://picsum.photos/seed/qada/600/400',
+      });
+    }
+    missedYesterday = [];
+
+    for (const item of DAILY) {
+      const rate = item.category === 'obligatory' ? 0.85 : 0.6;
+      const roll = chance(`${date}-${item.name}`);
+      const completed = roll < rate;
+
+      if (!completed && item.category === 'obligatory' && !isToday) {
+        missedYesterday.push(item.name);
+      }
+
+      list.push({
+        id: String(list.length + 1),
+        userId: USER_ID,
+        name: item.name,
+        category: item.category,
+        date,
+        completed,
+        description: item.description,
+        photoUrl: `https://picsum.photos/seed/${item.seed}/600/400`,
+        ...(completed && roll < 0.08 ? { notes: 'Prayed in the mosque' } : {}),
+      });
+    }
+  }
+
+  return list;
+}
+
+export const prayers: Prayer[] = buildHistory();

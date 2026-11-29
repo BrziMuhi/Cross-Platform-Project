@@ -6,6 +6,11 @@ built for the Cross-Platform Development course at International Burch Universit
 ## Features
 
 - Light and dark theme from shared design tokens
+- Prayer history tracker on the home screen
+  - Week strip that expands into a full month calendar
+  - Each day coloured by how many of the 5 obligatory prayers were completed (with a legend)
+  - Tap a day to see that day's prayers; **Today** jumps back
+  - 60 days of generated mock history, including qada make-up prayers for missed ones
 - Home screen list built with a virtualized `FlatList`
   - Summary row (total / completed / pending) as the list header
   - Responsive grid: 1 column on phones, 2 from 600 px, 3 from 900 px

@@ -1,11 +1,13 @@
 import EmptyState from '@/components/EmptyState';
 import FilterChip from '@/components/FilterChip';
+import PrayerCalendar from '@/components/PrayerCalendar';
 import PrayerCard from '@/components/PrayerCard';
 import SummaryRow from '@/components/SummaryRow';
 import { FontSize, Radius, Spacing } from '@/constants/theme';
 import { fetchPrayers } from '@/data/api';
 import { useTheme } from '@/hooks/use-theme';
 import type { Prayer, PrayerCategory } from '@/types';
+import { formatLongDate, todayKey } from '@/utils/date';
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
@@ -52,8 +54,13 @@ export default function HomeScreen() {
 
   const [sort, setSort] = useState<Sort>('default');
 
+  const [selectedDate, setSelectedDate] = useState(todayKey);
+
+  // Only the prayers of the day picked in the calendar.
+  const dayPrayers = prayers.filter((p) => p.date === selectedDate);
+
   const filtered =
-    filter === 'all' ? prayers : prayers.filter((p) => p.category === filter);
+    filter === 'all' ? dayPrayers : dayPrayers.filter((p) => p.category === filter);
 
   // Sort a copy so the original order in state never changes.
   const visible =
@@ -165,7 +172,16 @@ export default function HomeScreen() {
           <Text style={[styles.heading, { color: theme.primary }]}>
             My Daily Prayers
           </Text>
-          <SummaryRow prayers={prayers} />
+          <PrayerCalendar
+            prayers={prayers}
+            selectedDate={selectedDate}
+            onSelectDate={setSelectedDate}
+          />
+          <Text style={[styles.dateLabel, { color: theme.text }]}>
+            {selectedDate === todayKey() ? 'Today · ' : ''}
+            {formatLongDate(selectedDate)}
+          </Text>
+          <SummaryRow prayers={dayPrayers} />
           <View style={styles.chipRow}>
             {FILTERS.map((f) => (
               <FilterChip
@@ -190,10 +206,15 @@ export default function HomeScreen() {
       }
       ListHeaderComponentStyle={{ marginBottom: Spacing.md }}
       ListEmptyComponent={
-        filter === 'all' ? (
+        prayers.length === 0 ? (
           <EmptyState
             title="No prayers yet"
             message="Your prayers will appear here."
+          />
+        ) : dayPrayers.length === 0 ? (
+          <EmptyState
+            title="No prayers on this day"
+            message="Pick another day in the calendar."
           />
         ) : (
           <EmptyState
@@ -219,6 +240,10 @@ const styles = StyleSheet.create({
   heading: {
     fontSize: FontSize.hero,
     fontWeight: 'bold',
+  },
+  dateLabel: {
+    fontSize: FontSize.body,
+    fontWeight: '600',
   },
   chipRow: {
     flexDirection: 'row',

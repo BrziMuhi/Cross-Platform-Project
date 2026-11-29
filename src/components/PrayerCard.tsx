@@ -12,7 +12,8 @@ type PrayerCardProps = {
 
 export default function PrayerCard({ prayer, style, onLongPress }: PrayerCardProps) {
   const theme = useTheme();
-  const categoryLabel = prayer.category === 'obligatory' ? 'Obligatory' : 'Custom';
+  const categoryLabel =
+    prayer.category.charAt(0).toUpperCase() + prayer.category.slice(1);
   const statusLabel = prayer.completed ? 'Completed' : 'Not completed';
 
   return (
