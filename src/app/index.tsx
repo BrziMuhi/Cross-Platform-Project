@@ -29,6 +29,14 @@ const FILTERS: { value: Filter; label: string }[] = [
   { value: 'qada', label: 'qada' },
 ];
 
+type Sort = 'default' | 'newest' | 'name';
+
+const SORTS: { value: Sort; label: string }[] = [
+  { value: 'default', label: 'Default' },
+  { value: 'newest', label: 'Newest' },
+  { value: 'name', label: 'A–Z' },
+];
+
 export default function HomeScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
@@ -42,8 +50,20 @@ export default function HomeScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [filter, setFilter] = useState<Filter>('all');
 
-  const visible =
+  const [sort, setSort] = useState<Sort>('default');
+
+  const filtered =
     filter === 'all' ? prayers : prayers.filter((p) => p.category === filter);
+
+  // Sort a copy so the original order in state never changes.
+  const visible =
+    sort === 'newest'
+      ? [...filtered].sort(
+          (a, b) => b.date.localeCompare(a.date) || Number(b.id) - Number(a.id)
+        )
+      : sort === 'name'
+        ? [...filtered].sort((a, b) => a.name.localeCompare(b.name))
+        : filtered;
 
   useEffect(() => {
     let ignore = false;
@@ -153,6 +173,16 @@ export default function HomeScreen() {
                 label={f.label}
                 selected={filter === f.value}
                 onPress={() => setFilter(f.value)}
+              />
+            ))}
+          </View>
+          <View style={styles.chipRow}>
+            {SORTS.map((s) => (
+              <FilterChip
+                key={s.value}
+                label={s.label}
+                selected={sort === s.value}
+                onPress={() => setSort(s.value)}
               />
             ))}
           </View>
