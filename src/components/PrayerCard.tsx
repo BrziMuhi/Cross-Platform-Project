@@ -7,14 +7,22 @@ import type { StyleProp, ViewStyle } from 'react-native';
 type PrayerCardProps = {
   prayer: Prayer;
   style?: StyleProp<ViewStyle>;
+  onLongPress?: () => void;
 };
 
-export default function PrayerCard({ prayer, style }: PrayerCardProps) {
+export default function PrayerCard({ prayer, style, onLongPress }: PrayerCardProps) {
   const theme = useTheme();
+  const categoryLabel = prayer.category === 'obligatory' ? 'Obligatory' : 'Custom';
+  const statusLabel = prayer.completed ? 'Completed' : 'Not completed';
 
   return (
     <Pressable
       onPress={() => console.log('Open', prayer.id)}
+      onLongPress={onLongPress}
+      accessibilityRole="button"
+      accessibilityLabel={`${prayer.name}, ${prayer.description}, ${categoryLabel}, ${statusLabel}`}
+      accessibilityHint="Long press to delete"
+      android_ripple={{ color: theme.border }}
       style={({ pressed }) => [
         styles.card,
         { backgroundColor: theme.card, borderColor: theme.border },
@@ -35,7 +43,7 @@ export default function PrayerCard({ prayer, style }: PrayerCardProps) {
             { backgroundColor: theme.primary, color: theme.onPrimary },
           ]}
         >
-          {prayer.category === 'obligatory' ? 'Obligatory' : 'Custom'}
+          {categoryLabel}
         </Text>
       </View>
 
@@ -49,7 +57,7 @@ export default function PrayerCard({ prayer, style }: PrayerCardProps) {
         </Text>
 
         <Text style={[styles.status, { color: theme.primary }]}>
-          {prayer.completed ? 'Completed' : 'Not completed'}
+          {statusLabel}
         </Text>
       </View>
     </Pressable>

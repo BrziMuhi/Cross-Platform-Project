@@ -9,6 +9,7 @@ import type { Prayer, PrayerCategory } from '@/types';
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
+  Alert,
   FlatList,
   Pressable,
   StyleSheet,
@@ -68,6 +69,17 @@ export default function HomeScreen() {
     setAttempt((a) => a + 1);
   }
 
+  function confirmDelete(prayer: Prayer) {
+    Alert.alert('Delete prayer?', `"${prayer.name}" will be removed.`, [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: () => setPrayers((list) => list.filter((p) => p.id !== prayer.id)),
+      },
+    ]);
+  }
+
   async function refresh() {
     setRefreshing(true);
     try {
@@ -122,7 +134,11 @@ export default function HomeScreen() {
       refreshing={refreshing}
       onRefresh={refresh}
       renderItem={({ item }) => (
-        <PrayerCard prayer={item} style={{ width: cardWidth }} />
+        <PrayerCard
+          prayer={item}
+          style={{ width: cardWidth }}
+          onLongPress={() => confirmDelete(item)}
+        />
       )}
       ListHeaderComponent={
         <View style={styles.header}>
