@@ -14,6 +14,13 @@ built for the Cross-Platform Development course at International Burch Universit
   - Each day coloured by how many of the 5 obligatory prayers were completed (with a legend)
   - Tap a day to see that day's prayers; **Today** jumps back
   - 60 days of generated mock history
+- Navigation with Expo Router (Stack)
+  - Tap a prayer to open its **details screen** (`/prayer/[id]`): photo, category, status, date and notes,
+    with the prayer's name in the header
+  - **About** screen opened from the home header
+  - Friendly screens for an unknown prayer id and for wrong addresses (`+not-found`)
+  - **Back to the list** works even when a details page is opened directly from its address
+  - Typed routes catch broken links at compile time (`npx tsc --noEmit`)
 - Home screen list built with a virtualized `FlatList`
   - Summary row (total / completed / pending) as the list header
   - Responsive grid: 1 column on phones, 2 from 600 px, 3 from 900 px
