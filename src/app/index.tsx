@@ -3,19 +3,27 @@ import SummaryRow from '@/components/SummaryRow';
 import { FontSize, Spacing } from '@/constants/theme';
 import { prayers } from '@/data/prayers';
 import { useTheme } from '@/hooks/use-theme';
-import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { FlatList, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function HomeScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const columns = width >= 900 ? 3 : width >= 600 ? 2 : 1;
+  const cardWidth = (width - 2 * Spacing.md - (columns - 1) * Spacing.md) / columns;
 
   return (
     <FlatList
+      key={columns}
+      numColumns={columns}
+      columnWrapperStyle={columns > 1 ? { gap: Spacing.md } : undefined}
       style={{ backgroundColor: theme.background }}
       data={prayers}
       keyExtractor={(prayer) => prayer.id}
-      renderItem={({ item }) => <PrayerCard prayer={item} />}
+      renderItem={({ item }) => (
+        <PrayerCard prayer={item} style={{ width: cardWidth }} />
+      )}
       ListHeaderComponent={
         <View style={styles.header}>
           <Text style={[styles.heading, { color: theme.primary }]}>
