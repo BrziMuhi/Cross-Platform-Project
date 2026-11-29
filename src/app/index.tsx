@@ -28,7 +28,6 @@ const FILTERS: { value: Filter; label: string }[] = [
   { value: 'all', label: 'All' },
   { value: 'obligatory', label: 'obligatory' },
   { value: 'custom', label: 'custom' },
-  { value: 'qada', label: 'qada' },
 ];
 
 type Sort = 'default' | 'newest' | 'name';

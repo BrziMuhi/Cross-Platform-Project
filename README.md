@@ -1,6 +1,6 @@
 # MySalah
 
-A cross-platform Expo app for tracking daily prayers (obligatory, custom and qada),
+A cross-platform Expo app for tracking daily prayers (the five obligatory prayers and custom practices),
 built for the Cross-Platform Development course at International Burch University.
 
 ## Features
@@ -13,13 +13,13 @@ built for the Cross-Platform Development course at International Burch Universit
   - Week strip that expands into a full month calendar
   - Each day coloured by how many of the 5 obligatory prayers were completed (with a legend)
   - Tap a day to see that day's prayers; **Today** jumps back
-  - 60 days of generated mock history, including qada make-up prayers for missed ones
+  - 60 days of generated mock history
 - Home screen list built with a virtualized `FlatList`
   - Summary row (total / completed / pending) as the list header
   - Responsive grid: 1 column on phones, 2 from 600 px, 3 from 900 px
   - Loading spinner, error message with **Try again**, and an empty state
   - Pull-to-refresh that keeps the current items visible
-  - Category filter chips (All, obligatory, custom, qada) with a specific empty message
+  - Category filter chips (All, obligatory, custom) with a specific empty message
   - Sort chips (Default, Newest, A–Z) that sort a copy of the list
   - Long press on a card to delete it after a confirmation dialog
   - Screen-reader labels and hints on every card

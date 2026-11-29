@@ -1,4 +1,4 @@
-export type PrayerCategory = 'obligatory' | 'custom' | 'qada';
+export type PrayerCategory = 'obligatory' | 'custom';
 
 /** pending = not marked yet; onTime / late both count as prayed. */
 export type PrayerStatus = 'pending' | 'onTime' | 'late' | 'missed';

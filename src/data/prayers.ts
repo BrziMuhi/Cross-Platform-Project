@@ -38,26 +38,9 @@ function chance(text: string): number {
 function buildHistory(): Prayer[] {
   const today = new Date();
   const list: Prayer[] = [];
-  let missedYesterday: string[] = [];
-
   for (let offset = DAYS_OF_HISTORY - 1; offset >= 0; offset--) {
     const date = toDateKey(addDays(today, -offset));
     const isToday = offset === 0;
-
-    // Make-up (qada) prayers for the obligatory prayers missed the day before.
-    for (const name of missedYesterday) {
-      list.push({
-        id: String(list.length + 1),
-        userId: USER_ID,
-        name: `Qada – ${name}`,
-        category: 'qada',
-        date,
-        status: !isToday && chance(`${date}-qada-${name}`) < 0.6 ? 'onTime' : 'pending',
-        description: `Make-up for a missed ${name} prayer`,
-        photoUrl: 'https://picsum.photos/seed/qada/600/400',
-      });
-    }
-    missedYesterday = [];
 
     DAILY.forEach((item, index) => {
       const obligatory = item.category === 'obligatory';
@@ -70,10 +53,6 @@ function buildHistory(): Prayer[] {
 
       // Today: only the first three prayers are marked, the rest are still open.
       if (isToday && (!obligatory || index >= 3)) status = 'pending';
-
-      if (status === 'missed' && obligatory && !isToday) {
-        missedYesterday.push(item.name);
-      }
 
       list.push({
         id: String(list.length + 1),
