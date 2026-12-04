@@ -1,3 +1,15 @@
+/*
+ * Root Stack
+ * ├── (tabs): NativeTabs
+ * │   ├── (prayers): Stack
+ * │   │   ├── index (daily prayers and calendar)
+ * │   │   └── prayer/[id] (prayer details)
+ * │   └── stats: Stack
+ * │       └── index (prayer statistics)
+ * ├── about
+ * ├── new-item (modal)
+ * └── +not-found
+ */
 import { useTheme } from '@/hooks/use-theme';
 import { Link, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
