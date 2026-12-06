@@ -22,6 +22,7 @@ export default function RootLayout() {
       <StatusBar style="auto" />
       <Stack screenOptions={headerOptions}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="new-item" options={{ title: 'Add Prayer Item', presentation: 'modal' }} />
         <Stack.Screen name="about" options={{ title: 'About' }} />
         <Stack.Screen name="+not-found" options={{ title: 'Not found' }} />
       </Stack>

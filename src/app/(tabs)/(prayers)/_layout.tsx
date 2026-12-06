@@ -12,6 +12,11 @@ export default function PrayersLayout() {
         name="index"
         options={{
           title: 'MySalah',
+          headerLeft: () => (
+            <Link href="/new-item" style={{ color: theme.primary, fontSize: 16 }}>
+              Add
+            </Link>
+          ),
           headerRight: () => (
             <Link href="/about" style={{ color: theme.primary, fontSize: 16 }}>
               About
