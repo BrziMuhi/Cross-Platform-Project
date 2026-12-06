@@ -2,6 +2,10 @@ import { useHeaderOptions } from '@/hooks/use-header-options';
 import { useTheme } from '@/hooks/use-theme';
 import { Link, Stack } from 'expo-router';
 
+export const unstable_settings = {
+  initialRouteName: 'index',
+};
+
 export default function PrayersLayout() {
   const theme = useTheme();
   const headerOptions = useHeaderOptions();
