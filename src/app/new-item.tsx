@@ -2,12 +2,13 @@ import FilterChip from '@/components/FilterChip';
 import FormField from '@/components/FormField';
 import { FontSize, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { validatePrayer, type PrayerFormValues } from '@/utils/prayer-form';
+import { savePrayer } from '@/data/api';
+import { toPrayerData, validatePrayer, type PrayerFormValues } from '@/utils/prayer-form';
 import { Stack, useRouter } from 'expo-router';
 import { useHeaderHeight } from 'expo-router/react-navigation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRef, useState } from 'react';
-import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Switch, Text, View, type TextInputInstance } from 'react-native';
+import { ActivityIndicator, Keyboard, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Switch, Text, View, type TextInputInstance } from 'react-native';
 
 export default function NewItemScreen() {
   const theme = useTheme();
@@ -28,14 +29,29 @@ export default function NewItemScreen() {
   });
 
   const [showErrors, setShowErrors] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const savingRef = useRef(false);
   const errors = validatePrayer(values);
   const visibleErrors = showErrors ? errors : {};
   const isValid = Object.keys(errors).length === 0;
 
-  function submit() {
+  async function submit() {
     setShowErrors(true);
-    if (!isValid) return;
-    console.log(values);
+    if (!isValid || savingRef.current) return;
+    savingRef.current = true;
+    setSaving(true);
+    setSaveError(null);
+    Keyboard.dismiss();
+
+    try {
+      await savePrayer(toPrayerData(values));
+      close();
+    } catch {
+      setSaveError('Could not save the prayer. Try again.');
+      savingRef.current = false;
+      setSaving(false);
+    }
   }
 
   function set<K extends keyof PrayerFormValues>(key: K, value: PrayerFormValues[K]) {
@@ -58,7 +74,7 @@ export default function NewItemScreen() {
     >
       <Stack.Screen options={{
         headerLeft: () => (
-          <Pressable onPress={close} accessibilityRole="button">
+          <Pressable onPress={close} disabled={saving} accessibilityRole="button">
             <Text style={{ color: theme.primary, fontSize: FontSize.body }}>Cancel</Text>
           </Pressable>
         ),
@@ -150,8 +166,15 @@ export default function NewItemScreen() {
           autoCapitalize="none"
           returnKeyType="done"
         />
-        <Pressable onPress={submit} accessibilityRole="button" style={[styles.button, { backgroundColor: theme.primary }]}>
-          <Text style={{ color: theme.onPrimary, fontSize: FontSize.body }}>Save</Text>
+        {saveError ? <Text style={[styles.error, { color: theme.danger }]}>{saveError}</Text> : null}
+        <Pressable
+          onPress={submit}
+          disabled={saving}
+          accessibilityRole="button"
+          accessibilityState={{ disabled: saving, busy: saving }}
+          style={[styles.button, { backgroundColor: theme.primary, opacity: saving ? 0.7 : 1 }]}
+        >
+          {saving ? <ActivityIndicator color={theme.onPrimary} /> : <Text style={{ color: theme.onPrimary, fontSize: FontSize.body }}>Save</Text>}
         </Pressable>
       </ScrollView>
     </KeyboardAvoidingView>

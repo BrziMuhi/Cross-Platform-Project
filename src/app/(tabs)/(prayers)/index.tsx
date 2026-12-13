@@ -4,12 +4,12 @@ import PrayerCalendar from '@/components/PrayerCalendar';
 import PrayerCard from '@/components/PrayerCard';
 import SummaryRow from '@/components/SummaryRow';
 import { FontSize, Radius, Spacing } from '@/constants/theme';
-import { fetchPrayers } from '@/data/api';
+import { deletePrayer, fetchPrayers, setPrayerStatus } from '@/data/api';
 import { useTheme } from '@/hooks/use-theme';
 import type { Prayer, PrayerCategory, PrayerStatus } from '@/types';
 import { formatLongDate, todayKey } from '@/utils/date';
-import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -73,7 +73,7 @@ export default function HomeScreen() {
         ? [...filtered].sort((a, b) => a.name.localeCompare(b.name))
         : filtered;
 
-  useEffect(() => {
+  useFocusEffect(useCallback(() => {
     let ignore = false;
 
     fetchPrayers()
@@ -90,7 +90,7 @@ export default function HomeScreen() {
     return () => {
       ignore = true;
     };
-  }, [attempt]);
+  }, [attempt]));
 
   function retry() {
     setStatus('loading');
@@ -103,12 +103,16 @@ export default function HomeScreen() {
       {
         text: 'Delete',
         style: 'destructive',
-        onPress: () => setPrayers((list) => list.filter((p) => p.id !== prayer.id)),
+        onPress: () => {
+          deletePrayer(prayer.id);
+          setPrayers((list) => list.filter((p) => p.id !== prayer.id));
+        },
       },
     ]);
   }
 
   function changeStatus(id: string, status: PrayerStatus) {
+    setPrayerStatus(id, status);
     setPrayers((list) => list.map((p) => (p.id === id ? { ...p, status } : p)));
   }
 

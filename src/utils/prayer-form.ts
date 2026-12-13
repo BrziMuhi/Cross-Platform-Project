@@ -1,4 +1,4 @@
-import type { PrayerCategory, PrayerStatus } from '@/types';
+import type { Prayer, PrayerCategory, PrayerStatus } from '@/types';
 
 export type PrayerFormValues = {
   name: string;
@@ -32,4 +32,15 @@ export function validatePrayer(values: PrayerFormValues): PrayerFormErrors {
   if (values.status !== 'pending' && values.status !== 'onTime' && values.status !== 'late' && values.status !== 'missed') errors.status = 'Choose a status.';
 
   return errors;
+}
+
+export function toPrayerData(values: PrayerFormValues): Omit<Prayer, 'id' | 'userId' | 'date' | 'photoUrl'> {
+  return {
+    name: values.name.trim(),
+    description: values.description.trim(),
+    repetitions: parseRepetitions(values.repetitions),
+    category: values.category!,
+    status: values.status!,
+    notes: values.hasNotes ? values.notes.trim() || undefined : undefined,
+  };
 }

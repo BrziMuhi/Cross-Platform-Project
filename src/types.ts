@@ -13,4 +13,5 @@ export type Prayer = {
   description: string;
   photoUrl: string;
   notes?: string;
+  repetitions?: number;
 };

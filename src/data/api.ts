@@ -1,5 +1,6 @@
 import type { Prayer } from '@/types';
 import { prayers } from './prayers';
+import { todayKey } from '@/utils/date';
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -13,10 +14,36 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 export async function fetchPrayers(options: { fail?: boolean } = {}): Promise<Prayer[]> {
   await wait(800);
   if (options.fail) throw new Error('Could not load prayers');
-  return prayers;
+  return [...prayers];
 }
 
 /** Route params are always strings, and the mock ids are strings too. */
 export function getPrayer(id: string): Prayer | undefined {
   return prayers.find((prayer) => prayer.id === id);
+}
+
+let nextId = Math.max(0, ...prayers.map(prayer => Number(prayer.id) || 0)) + 1;
+
+export async function savePrayer(data: Omit<Prayer, 'id' | 'userId' | 'date' | 'photoUrl'>): Promise<Prayer> {
+  await wait(600);
+  const id = String(nextId++);
+  const prayer: Prayer = {
+    ...data,
+    id,
+    userId: 'demo-user',
+    date: todayKey(),
+    photoUrl: 'https://picsum.photos/seed/prayer/600/400',
+  };
+  prayers.unshift(prayer);
+  return prayer;
+}
+
+export function deletePrayer(id: string) {
+  const index = prayers.findIndex(prayer => prayer.id === id);
+  if (index !== -1) prayers.splice(index, 1);
+}
+
+export function setPrayerStatus(id: string, status: Prayer['status']) {
+  const index = prayers.findIndex(prayer => prayer.id === id);
+  if (index !== -1) prayers[index] = { ...prayers[index], status };
 }
