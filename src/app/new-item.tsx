@@ -4,12 +4,16 @@ import { FontSize, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { validatePrayer, type PrayerFormValues } from '@/utils/prayer-form';
 import { Stack, useRouter } from 'expo-router';
+import { useHeaderHeight } from 'expo-router/react-navigation';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRef, useState } from 'react';
-import { Pressable, StyleSheet, Switch, Text, View, type TextInputInstance } from 'react-native';
+import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Switch, Text, View, type TextInputInstance } from 'react-native';
 
 export default function NewItemScreen() {
   const theme = useTheme();
   const router = useRouter();
+  const headerHeight = useHeaderHeight();
+  const insets = useSafeAreaInsets();
   const descriptionRef = useRef<TextInputInstance>(null);
   const notesRef = useRef<TextInputInstance>(null);
   const repetitionsRef = useRef<TextInputInstance>(null);
@@ -47,7 +51,11 @@ export default function NewItemScreen() {
   }
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.background }]}>
+    <KeyboardAvoidingView
+      behavior="padding"
+      keyboardVerticalOffset={headerHeight}
+      style={[styles.container, { backgroundColor: theme.background }]}
+    >
       <Stack.Screen options={{
         headerLeft: () => (
           <Pressable onPress={close} accessibilityRole="button">
@@ -55,97 +63,104 @@ export default function NewItemScreen() {
           </Pressable>
         ),
       }} />
-      <FormField
-        label="Name"
-        error={visibleErrors.name}
-        value={values.name}
-        onChangeText={text => set('name', text)}
-        keyboardType="default"
-        autoCapitalize="words"
-        returnKeyType="next"
-        submitBehavior="submit"
-        onSubmitEditing={() => descriptionRef.current?.focus()}
-      />
-      <FormField
-        label="Description"
-        ref={descriptionRef}
-        value={values.description}
-        onChangeText={text => set('description', text)}
-        keyboardType="default"
-        autoCapitalize="sentences"
-        returnKeyType="next"
-        submitBehavior="submit"
-        onSubmitEditing={() => (values.hasNotes ? notesRef : repetitionsRef).current?.focus()}
-      />
-      <View style={styles.group}>
-        <Text style={[styles.label, { color: theme.text }]}>Category</Text>
-        <View style={styles.chips} accessibilityRole="radiogroup">
-          {(['obligatory', 'custom'] as const).map(category => (
-            <FilterChip
-              key={category}
-              label={category === 'obligatory' ? 'Obligatory' : 'Custom'}
-              selected={values.category === category}
-              onPress={() => set('category', category)}
-            />
-          ))}
-        </View>
-        {visibleErrors.category ? <Text style={[styles.error, { color: theme.danger }]}>{visibleErrors.category}</Text> : null}
-      </View>
-      <View style={styles.group}>
-        <Text style={[styles.label, { color: theme.text }]}>Status</Text>
-        <View style={styles.chips} accessibilityRole="radiogroup">
-          {([
-            { value: 'pending', label: 'Pending' },
-            { value: 'onTime', label: 'On time' },
-            { value: 'late', label: 'Late' },
-            { value: 'missed', label: 'Missed' },
-          ] as const).map(status => (
-            <FilterChip
-              key={status.value}
-              label={status.label}
-              selected={values.status === status.value}
-              onPress={() => set('status', status.value)}
-            />
-          ))}
-        </View>
-        {visibleErrors.status ? <Text style={[styles.error, { color: theme.danger }]}>{visibleErrors.status}</Text> : null}
-      </View>
-      <View style={styles.row}>
-        <Text style={{ color: theme.text, fontSize: FontSize.body }}>Add notes</Text>
-        <Switch value={values.hasNotes} onValueChange={on => set('hasNotes', on)} trackColor={{ true: theme.primary, false: theme.border }} accessibilityLabel="Add notes" />
-      </View>
-      {values.hasNotes ? (
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        contentContainerStyle={[styles.content, { paddingBottom: Spacing.lg + insets.bottom }]}
+      >
         <FormField
-          label="Notes"
-          ref={notesRef}
-          value={values.notes}
-          onChangeText={text => set('notes', text)}
+          label="Name"
+          error={visibleErrors.name}
+          value={values.name}
+          onChangeText={text => set('name', text)}
+          keyboardType="default"
+          autoCapitalize="words"
+          returnKeyType="next"
+          submitBehavior="submit"
+          onSubmitEditing={() => descriptionRef.current?.focus()}
+        />
+        <FormField
+          label="Description"
+          ref={descriptionRef}
+          value={values.description}
+          onChangeText={text => set('description', text)}
           keyboardType="default"
           autoCapitalize="sentences"
           returnKeyType="next"
           submitBehavior="submit"
-          onSubmitEditing={() => repetitionsRef.current?.focus()}
+          onSubmitEditing={() => (values.hasNotes ? notesRef : repetitionsRef).current?.focus()}
         />
-      ) : null}
-      <FormField
-        label="Repetitions"
-        error={visibleErrors.repetitions}
-        ref={repetitionsRef}
-        value={values.repetitions}
-        onChangeText={text => set('repetitions', text)}
-        keyboardType="number-pad"
-        autoCapitalize="none"
-        returnKeyType="done"
-      />
-      <Pressable onPress={submit} accessibilityRole="button" style={[styles.button, { backgroundColor: theme.primary }]}>
-        <Text style={{ color: theme.onPrimary, fontSize: FontSize.body }}>Save</Text>
-      </Pressable>
-    </View>
+        <View style={styles.group}>
+          <Text style={[styles.label, { color: theme.text }]}>Category</Text>
+          <View style={styles.chips} accessibilityRole="radiogroup">
+            {(['obligatory', 'custom'] as const).map(category => (
+              <FilterChip
+                key={category}
+                label={category === 'obligatory' ? 'Obligatory' : 'Custom'}
+                selected={values.category === category}
+                onPress={() => set('category', category)}
+              />
+            ))}
+          </View>
+          {visibleErrors.category ? <Text style={[styles.error, { color: theme.danger }]}>{visibleErrors.category}</Text> : null}
+        </View>
+        <View style={styles.group}>
+          <Text style={[styles.label, { color: theme.text }]}>Status</Text>
+          <View style={styles.chips} accessibilityRole="radiogroup">
+            {([
+              { value: 'pending', label: 'Pending' },
+              { value: 'onTime', label: 'On time' },
+              { value: 'late', label: 'Late' },
+              { value: 'missed', label: 'Missed' },
+            ] as const).map(status => (
+              <FilterChip
+                key={status.value}
+                label={status.label}
+                selected={values.status === status.value}
+                onPress={() => set('status', status.value)}
+              />
+            ))}
+          </View>
+          {visibleErrors.status ? <Text style={[styles.error, { color: theme.danger }]}>{visibleErrors.status}</Text> : null}
+        </View>
+        <View style={styles.row}>
+          <Text style={{ color: theme.text, fontSize: FontSize.body }}>Add notes</Text>
+          <Switch value={values.hasNotes} onValueChange={on => set('hasNotes', on)} trackColor={{ true: theme.primary, false: theme.border }} accessibilityLabel="Add notes" />
+        </View>
+        {values.hasNotes ? (
+          <FormField
+            label="Notes"
+            ref={notesRef}
+            value={values.notes}
+            onChangeText={text => set('notes', text)}
+            keyboardType="default"
+            autoCapitalize="sentences"
+            returnKeyType="next"
+            submitBehavior="submit"
+            onSubmitEditing={() => repetitionsRef.current?.focus()}
+          />
+        ) : null}
+        <FormField
+          label="Repetitions"
+          error={visibleErrors.repetitions}
+          ref={repetitionsRef}
+          value={values.repetitions}
+          onChangeText={text => set('repetitions', text)}
+          keyboardType="number-pad"
+          autoCapitalize="none"
+          returnKeyType="done"
+        />
+        <Pressable onPress={submit} accessibilityRole="button" style={[styles.button, { backgroundColor: theme.primary }]}>
+          <Text style={{ color: theme.onPrimary, fontSize: FontSize.body }}>Save</Text>
+        </Pressable>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: Spacing.md, gap: Spacing.sm },
+  container: { flex: 1 },
+  content: { padding: Spacing.md, gap: Spacing.sm },
   error: { fontSize: FontSize.small },
   group: { gap: Spacing.xs },
   label: { fontSize: FontSize.body, fontWeight: '600' },
