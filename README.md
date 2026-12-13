@@ -75,3 +75,5 @@ Long press and dialogs (`Alert.alert`) only work on a phone, not in the browser.
 | Show validation errors | Create or edit form | Local |
 | Saving | Create or edit form | Local |
 | Save error | Create or edit form | Local |
+
+A selector that returns a new object on every call can cause an endless re-render (Maximum update depth exceeded) because its reference changes even when its values are unchanged; `useShallow` reuses the previous result when the selected values are shallowly equal.

@@ -4,12 +4,14 @@ import { usePrayersStore } from '@/store/prayers-store';
 import { useTheme } from '@/hooks/use-theme';
 import { todayKey } from '@/utils/date';
 import { Link } from 'expo-router';
+import { useShallow } from 'zustand/react/shallow';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 export default function StatsScreen() {
   const theme = useTheme();
-  const prayers = usePrayersStore((s) => s.prayers);
-  const status = usePrayersStore((s) => s.status);
+  const { prayers, status } = usePrayersStore(
+    useShallow((s) => ({ prayers: s.prayers, status: s.status }))
+  );
   const load = usePrayersStore((s) => s.load);
 
   if (status === 'idle' || status === 'loading') {
