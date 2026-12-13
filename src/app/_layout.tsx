@@ -11,6 +11,8 @@
  * └── +not-found
  */
 import { useHeaderOptions } from '@/hooks/use-header-options';
+import { usePrayersStore } from '@/store/prayers-store';
+import { useEffect } from 'react';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 
@@ -20,6 +22,11 @@ export const unstable_settings = {
 
 export default function RootLayout() {
   const headerOptions = useHeaderOptions();
+  const load = usePrayersStore((state) => state.load);
+
+  useEffect(() => {
+    if (usePrayersStore.getState().status === 'idle') void load();
+  }, [load]);
 
   return (
     <>
