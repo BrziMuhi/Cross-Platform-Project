@@ -54,3 +54,7 @@ export const usePrayersStore = create<PrayersState>()((set, get) => ({
     }));
   },
 }));
+
+export function usePrayer(id: string) {
+  return usePrayersStore((s) => s.prayers.find((prayer) => prayer.id === id));
+}

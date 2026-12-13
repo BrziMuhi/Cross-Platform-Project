@@ -1,21 +1,17 @@
 import EmptyState from '@/components/EmptyState';
 import PrayerDetails from '@/components/PrayerDetails';
 import { FontSize, Radius, Spacing } from '@/constants/theme';
-import { getPrayer } from '@/data/api';
+import { usePrayer, usePrayersStore } from '@/store/prayers-store';
 import { useTheme } from '@/hooks/use-theme';
-import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useState } from 'react';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
 export default function PrayerDetailsScreen() {
   const theme = useTheme();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const [prayer, setPrayer] = useState(() => getPrayer(id));
-
-  useFocusEffect(useCallback(() => {
-    setPrayer(getPrayer(id));
-  }, [id]));
+  const prayer = usePrayer(id);
+  const status = usePrayersStore((s) => s.status);
 
   function backToList() {
     // Opened directly from its address there is no history to go back to.
@@ -24,6 +20,14 @@ export default function PrayerDetailsScreen() {
     } else {
       router.replace('/');
     }
+  }
+
+  if (status !== 'ready') {
+    return (
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.background }}>
+        <ActivityIndicator size="large" color={theme.primary} />
+      </View>
+    );
   }
 
   if (!prayer) {
