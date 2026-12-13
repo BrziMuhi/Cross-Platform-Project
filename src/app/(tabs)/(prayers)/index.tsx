@@ -4,12 +4,12 @@ import PrayerCalendar from '@/components/PrayerCalendar';
 import PrayerCard from '@/components/PrayerCard';
 import SummaryRow from '@/components/SummaryRow';
 import { FontSize, Radius, Spacing } from '@/constants/theme';
-import { deletePrayer, fetchPrayers, setPrayerStatus } from '@/data/api';
+import { usePrayersStore } from '@/store/prayers-store';
 import { useTheme } from '@/hooks/use-theme';
 import type { Prayer, PrayerCategory, PrayerStatus } from '@/types';
 import { formatLongDate, todayKey } from '@/utils/date';
-import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -22,7 +22,6 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-type Status = 'loading' | 'error' | 'ready';
 type Filter = 'all' | PrayerCategory;
 
 const FILTERS: { value: Filter; label: string }[] = [
@@ -47,9 +46,12 @@ export default function HomeScreen() {
   const columns = width >= 900 ? 3 : width >= 600 ? 2 : 1;
   const cardWidth = (width - 2 * Spacing.md - (columns - 1) * Spacing.md) / columns;
 
-  const [prayers, setPrayers] = useState<Prayer[]>([]);
-  const [status, setStatus] = useState<Status>('loading');
-  const [attempt, setAttempt] = useState(0);
+  const prayers = usePrayersStore((s) => s.prayers);
+  const status = usePrayersStore((s) => s.status);
+  const load = usePrayersStore((s) => s.load);
+  const refreshPrayers = usePrayersStore((s) => s.refresh);
+  const deletePrayer = usePrayersStore((s) => s.deletePrayer);
+  const setPrayerStatus = usePrayersStore((s) => s.setPrayerStatus);
   const [refreshing, setRefreshing] = useState(false);
   const [filter, setFilter] = useState<Filter>('all');
 
@@ -73,30 +75,6 @@ export default function HomeScreen() {
         ? [...filtered].sort((a, b) => a.name.localeCompare(b.name))
         : filtered;
 
-  useFocusEffect(useCallback(() => {
-    let ignore = false;
-
-    fetchPrayers()
-      .then((data) => {
-        if (!ignore) {
-          setPrayers(data);
-          setStatus('ready');
-        }
-      })
-      .catch(() => {
-        if (!ignore) setStatus('error');
-      });
-
-    return () => {
-      ignore = true;
-    };
-  }, [attempt]));
-
-  function retry() {
-    setStatus('loading');
-    setAttempt((a) => a + 1);
-  }
-
   function confirmDelete(prayer: Prayer) {
     Alert.alert('Delete prayer?', `"${prayer.name}" will be removed.`, [
       { text: 'Cancel', style: 'cancel' },
@@ -105,7 +83,6 @@ export default function HomeScreen() {
         style: 'destructive',
         onPress: () => {
           deletePrayer(prayer.id);
-          setPrayers((list) => list.filter((p) => p.id !== prayer.id));
         },
       },
     ]);
@@ -113,14 +90,12 @@ export default function HomeScreen() {
 
   function changeStatus(id: string, status: PrayerStatus) {
     setPrayerStatus(id, status);
-    setPrayers((list) => list.map((p) => (p.id === id ? { ...p, status } : p)));
   }
 
   async function refresh() {
     setRefreshing(true);
     try {
-      const data = await fetchPrayers();
-      setPrayers(data);
+      await refreshPrayers();
     } catch {
       // Keep the old items visible if the refresh fails.
     } finally {
@@ -128,7 +103,7 @@ export default function HomeScreen() {
     }
   }
 
-  if (status === 'loading') {
+  if (status === 'idle' || status === 'loading') {
     return (
       <View style={[styles.center, { backgroundColor: theme.background }]}>
         <ActivityIndicator size="large" color={theme.primary} />
@@ -143,7 +118,7 @@ export default function HomeScreen() {
           Could not load prayers
         </Text>
         <Pressable
-          onPress={retry}
+          onPress={() => void load()}
           accessibilityRole="button"
           style={({ pressed }) => [
             styles.button,
