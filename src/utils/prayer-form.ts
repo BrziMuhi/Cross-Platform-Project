@@ -1,0 +1,35 @@
+import type { PrayerCategory, PrayerStatus } from '@/types';
+
+export type PrayerFormValues = {
+  name: string;
+  description: string;
+  repetitions: string;
+  category: PrayerCategory | null;
+  status: PrayerStatus | null;
+  hasNotes: boolean;
+  notes: string;
+};
+
+export type PrayerFormErrors = Partial<Record<keyof PrayerFormValues, string>>;
+
+export function parseRepetitions(text: string) {
+  return Number(text.trim().replace(',', '.'));
+}
+
+export function validatePrayer(values: PrayerFormValues): PrayerFormErrors {
+  const errors: PrayerFormErrors = {};
+  const name = values.name.trim();
+  const repetitions = parseRepetitions(values.repetitions);
+
+  if (!name) errors.name = 'Enter a name.';
+  else if (name.length > 60) errors.name = 'Use at most 60 characters.';
+
+  if (!values.repetitions.trim()) errors.repetitions = 'Enter the repetitions.';
+  else if (!Number.isFinite(repetitions) || repetitions <= 0) errors.repetitions = 'Enter a number above 0.';
+  else if (!Number.isSafeInteger(repetitions)) errors.repetitions = 'Enter a whole number.';
+
+  if (values.category !== 'obligatory' && values.category !== 'custom') errors.category = 'Choose a category.';
+  if (values.status !== 'pending' && values.status !== 'onTime' && values.status !== 'late' && values.status !== 'missed') errors.status = 'Choose a status.';
+
+  return errors;
+}

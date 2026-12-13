@@ -2,20 +2,10 @@ import FilterChip from '@/components/FilterChip';
 import FormField from '@/components/FormField';
 import { FontSize, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import type { PrayerCategory, PrayerStatus } from '@/types';
+import { validatePrayer, type PrayerFormValues } from '@/utils/prayer-form';
 import { Stack, useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
 import { Pressable, StyleSheet, Switch, Text, View, type TextInputInstance } from 'react-native';
-
-type PrayerFormValues = {
-  name: string;
-  description: string;
-  repetitions: string;
-  category: PrayerCategory | null;
-  status: PrayerStatus | null;
-  hasNotes: boolean;
-  notes: string;
-};
 
 export default function NewItemScreen() {
   const theme = useTheme();
@@ -32,6 +22,17 @@ export default function NewItemScreen() {
     hasNotes: false,
     notes: '',
   });
+
+  const [showErrors, setShowErrors] = useState(false);
+  const errors = validatePrayer(values);
+  const visibleErrors = showErrors ? errors : {};
+  const isValid = Object.keys(errors).length === 0;
+
+  function submit() {
+    setShowErrors(true);
+    if (!isValid) return;
+    console.log(values);
+  }
 
   function set<K extends keyof PrayerFormValues>(key: K, value: PrayerFormValues[K]) {
     setValues(v => ({ ...v, [key]: value }));
@@ -56,6 +57,7 @@ export default function NewItemScreen() {
       }} />
       <FormField
         label="Name"
+        error={visibleErrors.name}
         value={values.name}
         onChangeText={text => set('name', text)}
         keyboardType="default"
@@ -87,6 +89,7 @@ export default function NewItemScreen() {
             />
           ))}
         </View>
+        {visibleErrors.category ? <Text style={[styles.error, { color: theme.danger }]}>{visibleErrors.category}</Text> : null}
       </View>
       <View style={styles.group}>
         <Text style={[styles.label, { color: theme.text }]}>Status</Text>
@@ -105,6 +108,7 @@ export default function NewItemScreen() {
             />
           ))}
         </View>
+        {visibleErrors.status ? <Text style={[styles.error, { color: theme.danger }]}>{visibleErrors.status}</Text> : null}
       </View>
       <View style={styles.row}>
         <Text style={{ color: theme.text, fontSize: FontSize.body }}>Add notes</Text>
@@ -125,6 +129,7 @@ export default function NewItemScreen() {
       ) : null}
       <FormField
         label="Repetitions"
+        error={visibleErrors.repetitions}
         ref={repetitionsRef}
         value={values.repetitions}
         onChangeText={text => set('repetitions', text)}
@@ -132,7 +137,7 @@ export default function NewItemScreen() {
         autoCapitalize="none"
         returnKeyType="done"
       />
-      <Pressable onPress={() => console.log(values)} accessibilityRole="button" style={[styles.button, { backgroundColor: theme.primary }]}>
+      <Pressable onPress={submit} accessibilityRole="button" style={[styles.button, { backgroundColor: theme.primary }]}>
         <Text style={{ color: theme.onPrimary, fontSize: FontSize.body }}>Save</Text>
       </Pressable>
     </View>
@@ -141,6 +146,7 @@ export default function NewItemScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, padding: Spacing.md, gap: Spacing.sm },
+  error: { fontSize: FontSize.small },
   group: { gap: Spacing.xs },
   label: { fontSize: FontSize.body, fontWeight: '600' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
