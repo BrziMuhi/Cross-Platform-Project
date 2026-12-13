@@ -44,3 +44,25 @@ export function toPrayerData(values: PrayerFormValues): Omit<Prayer, 'id' | 'use
     notes: values.hasNotes ? values.notes.trim() || undefined : undefined,
   };
 }
+
+export const emptyPrayerForm: PrayerFormValues = {
+  name: '',
+  description: '',
+  repetitions: '',
+  category: null,
+  status: null,
+  hasNotes: false,
+  notes: '',
+};
+
+export function toFormValues(prayer: Prayer): PrayerFormValues {
+  return {
+    name: prayer.name,
+    description: prayer.description,
+    repetitions: String(prayer.repetitions ?? 1),
+    category: prayer.category,
+    status: prayer.status,
+    hasNotes: Boolean(prayer.notes),
+    notes: prayer.notes ?? '',
+  };
+}

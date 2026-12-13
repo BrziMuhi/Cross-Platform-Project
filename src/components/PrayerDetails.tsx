@@ -70,6 +70,11 @@ export default function PrayerDetails({ prayer, footer }: PrayerDetailsProps) {
         </View>
 
         <View style={styles.notes}>
+          <Text style={[styles.sectionTitle, { color: theme.text }]}>Repetitions</Text>
+          <Text style={[styles.notesText, { color: theme.text }]}>{prayer.repetitions ?? 1}</Text>
+        </View>
+
+        <View style={styles.notes}>
           <Text style={[styles.sectionTitle, { color: theme.text }]}>Notes</Text>
           <Text style={[styles.notesText, { color: prayer.notes ? theme.text : theme.muted }]}>
             {prayer.notes ?? 'No notes for this prayer.'}

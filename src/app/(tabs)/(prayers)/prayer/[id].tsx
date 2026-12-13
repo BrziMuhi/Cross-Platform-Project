@@ -3,14 +3,19 @@ import PrayerDetails from '@/components/PrayerDetails';
 import { FontSize, Radius, Spacing } from '@/constants/theme';
 import { getPrayer } from '@/data/api';
 import { useTheme } from '@/hooks/use-theme';
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
 
 export default function PrayerDetailsScreen() {
   const theme = useTheme();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const prayer = getPrayer(id);
+  const [prayer, setPrayer] = useState(() => getPrayer(id));
+
+  useFocusEffect(useCallback(() => {
+    setPrayer(getPrayer(id));
+  }, [id]));
 
   function backToList() {
     // Opened directly from its address there is no history to go back to.
@@ -35,7 +40,17 @@ export default function PrayerDetailsScreen() {
 
   return (
     <>
-      <Stack.Screen options={{ title: prayer.name }} />
+      <Stack.Screen options={{
+        title: prayer.name,
+        headerRight: () => (
+          <Pressable
+            onPress={() => router.push({ pathname: '/edit-prayer/[id]', params: { id } })}
+            accessibilityRole="button"
+          >
+            <Text style={{ color: theme.primary, fontSize: FontSize.body }}>Edit</Text>
+          </Pressable>
+        ),
+      }} />
       <PrayerDetails
         prayer={prayer}
         footer={

@@ -31,6 +31,9 @@ built for the Cross-Platform Development course at International Burch Universit
   - Long press on a card to delete it after a confirmation dialog
   - Screen-reader labels and hints on every card
 
+- Shared create and edit form with input validation, category and status chips, optional notes, keyboard handling and automatic list/detail refresh after saving.
+- Prayer repetitions can be edited; mock API changes are kept in memory until reload.
+
 ## Form plan
 
 | Field | Input | Keyboard | Validation |
@@ -43,7 +46,7 @@ built for the Cross-Platform Development course at International Burch Universit
 | Add notes | Switch | None | Boolean |
 | Notes | Text | Default | Optional |
 
-The app supplies the ID, user ID and date. Repetitions is a planned numeric field for custom practices. Notes are shown when Add notes is enabled.
+The app supplies the ID, user ID and date. Repetitions is a positive whole number; existing items without a count use 1 when edited. Notes are shown when Add notes is enabled.
 
 ## Get started
 

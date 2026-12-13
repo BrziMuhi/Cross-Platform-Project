@@ -47,3 +47,12 @@ export function setPrayerStatus(id: string, status: Prayer['status']) {
   const index = prayers.findIndex(prayer => prayer.id === id);
   if (index !== -1) prayers[index] = { ...prayers[index], status };
 }
+
+export async function updatePrayer(id: string, data: Omit<Prayer, 'id' | 'userId' | 'date' | 'photoUrl'>): Promise<Prayer> {
+  await wait(600);
+  const index = prayers.findIndex(prayer => prayer.id === id);
+  if (index === -1) throw new Error('Prayer not found');
+  const prayer = { ...prayers[index], ...data };
+  prayers[index] = prayer;
+  return prayer;
+}
