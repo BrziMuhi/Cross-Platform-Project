@@ -31,6 +31,20 @@ built for the Cross-Platform Development course at International Burch Universit
   - Long press on a card to delete it after a confirmation dialog
   - Screen-reader labels and hints on every card
 
+## Form plan
+
+| Field | Input | Keyboard | Validation |
+| --- | --- | --- | --- |
+| Name | Text | Default | Required, max 60 characters |
+| Description | Text | Default | Optional |
+| Repetitions | Number | Number pad | Positive whole number |
+| Category | Choice | None | Obligatory or custom |
+| Status | Choice | None | Pending, on time, late or missed |
+| Add notes | Switch | None | Boolean |
+| Notes | Text | Default | Optional |
+
+The app supplies the ID, user ID and date. Repetitions is a planned numeric field for custom practices. Notes are shown when Add notes is enabled.
+
 ## Get started
 
 ```bash
