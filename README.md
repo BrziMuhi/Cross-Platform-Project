@@ -57,3 +57,21 @@ npx expo start
 
 Press `w` for the web version, or scan the QR code with Expo Go.
 Long press and dialogs (`Alert.alert`) only work on a phone, not in the browser.
+
+## State map
+
+| State | Screens | Scope |
+| --- | --- | --- |
+| Prayers | List, calendar, details, edit, stats | Global |
+| Loading status | List, details, edit, stats | Global |
+| Retry attempt (replaced by load action) | List | Removed |
+| Refreshing | List | Local |
+| Category filter | List | Local |
+| Sort order | List | Local |
+| Selected date | List and its calendar | Local |
+| Expanded calendar | Calendar | Local |
+| Displayed month | Calendar | Local |
+| Form values | Create or edit form | Local |
+| Show validation errors | Create or edit form | Local |
+| Saving | Create or edit form | Local |
+| Save error | Create or edit form | Local |
