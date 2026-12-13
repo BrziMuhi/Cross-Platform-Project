@@ -2,8 +2,8 @@ import FormField from '@/components/FormField';
 import { FontSize, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { Stack, useRouter } from 'expo-router';
-import { useState } from 'react';
-import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { Pressable, StyleSheet, Switch, Text, View, type TextInputInstance } from 'react-native';
 
 type PrayerFormValues = {
   name: string;
@@ -18,6 +18,11 @@ type PrayerFormValues = {
 export default function NewItemScreen() {
   const theme = useTheme();
   const router = useRouter();
+  const descriptionRef = useRef<TextInputInstance>(null);
+  const categoryRef = useRef<TextInputInstance>(null);
+  const statusRef = useRef<TextInputInstance>(null);
+  const notesRef = useRef<TextInputInstance>(null);
+  const repetitionsRef = useRef<TextInputInstance>(null);
   const [values, setValues] = useState<PrayerFormValues>({
     name: '',
     description: '',
@@ -49,16 +54,73 @@ export default function NewItemScreen() {
           </Pressable>
         ),
       }} />
-      <FormField label="Name" value={values.name} onChangeText={text => set('name', text)} />
-      <FormField label="Description" value={values.description} onChangeText={text => set('description', text)} />
-      <FormField label="Repetitions" value={values.repetitions} onChangeText={text => set('repetitions', text)} />
-      <FormField label="Category" value={values.category} onChangeText={text => set('category', text)} />
-      <FormField label="Status" value={values.status} onChangeText={text => set('status', text)} />
+      <FormField
+        label="Name"
+        value={values.name}
+        onChangeText={text => set('name', text)}
+        keyboardType="default"
+        autoCapitalize="words"
+        returnKeyType="next"
+        submitBehavior="submit"
+        onSubmitEditing={() => descriptionRef.current?.focus()}
+      />
+      <FormField
+        label="Description"
+        ref={descriptionRef}
+        value={values.description}
+        onChangeText={text => set('description', text)}
+        keyboardType="default"
+        autoCapitalize="sentences"
+        returnKeyType="next"
+        submitBehavior="submit"
+        onSubmitEditing={() => categoryRef.current?.focus()}
+      />
+      <FormField
+        label="Category"
+        ref={categoryRef}
+        value={values.category}
+        onChangeText={text => set('category', text)}
+        keyboardType="default"
+        autoCapitalize="none"
+        returnKeyType="next"
+        submitBehavior="submit"
+        onSubmitEditing={() => statusRef.current?.focus()}
+      />
+      <FormField
+        label="Status"
+        ref={statusRef}
+        value={values.status}
+        onChangeText={text => set('status', text)}
+        keyboardType="default"
+        autoCapitalize="none"
+        returnKeyType="next"
+        submitBehavior="submit"
+        onSubmitEditing={() => notesRef.current?.focus()}
+      />
       <View style={styles.row}>
         <Text style={{ color: theme.text, fontSize: FontSize.body }}>Add notes</Text>
         <Switch value={values.hasNotes} onValueChange={on => set('hasNotes', on)} accessibilityLabel="Add notes" />
       </View>
-      <FormField label="Notes" value={values.notes} onChangeText={text => set('notes', text)} />
+      <FormField
+        label="Notes"
+        ref={notesRef}
+        value={values.notes}
+        onChangeText={text => set('notes', text)}
+        keyboardType="default"
+        autoCapitalize="sentences"
+        returnKeyType="next"
+        submitBehavior="submit"
+        onSubmitEditing={() => repetitionsRef.current?.focus()}
+      />
+      <FormField
+        label="Repetitions"
+        ref={repetitionsRef}
+        value={values.repetitions}
+        onChangeText={text => set('repetitions', text)}
+        keyboardType="number-pad"
+        autoCapitalize="none"
+        returnKeyType="done"
+      />
       <Pressable onPress={() => console.log(values)} accessibilityRole="button" style={[styles.button, { backgroundColor: theme.primary }]}>
         <Text style={{ color: theme.onPrimary, fontSize: FontSize.body }}>Save</Text>
       </Pressable>
