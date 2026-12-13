@@ -31,7 +31,8 @@ built for the Cross-Platform Development course at International Burch Universit
   - Long press on a card to delete it after a confirmation dialog
   - Screen-reader labels and hints on every card
 
-- Shared create and edit form with input validation, category and status chips, optional notes, keyboard handling and automatic list/detail refresh after saving.
+- Shared create and edit form with input validation, category and status chips, optional notes, keyboard handling and immediate shared-state updates after saving.
+- Global Zustand store loads prayers from the root layout and shares data and loading status across the list, details, edit and statistics screens. Create, update, delete and status changes use store actions with immutable array updates.
 - Prayer repetitions can be edited; mock API changes are kept in memory until reload.
 
 ## Form plan
