@@ -59,6 +59,21 @@ npx expo start
 Press `w` for the web version, or scan the QR code with Expo Go.
 Long press and dialogs (`Alert.alert`) only work on a phone, not in the browser.
 
+## Saved on the device
+
+The app will save the prayer list so additions, edits, status changes and deletions survive a restart. Each entry keeps its details, including the date, category, repetitions, status and any notes.
+
+| State left out of storage | Reason |
+| --- | --- |
+| Totals and filtered or sorted lists | The app calculates these from the prayer list. |
+| Loading status and refreshing | They describe the current request. |
+| Category filter and sort order | They only affect the current list view. |
+| Selected date and displayed month | The calendar opens on today’s date. |
+| Expanded calendar | This only controls the current layout. |
+| Form values | Drafts stay in the form until the user saves the prayer. |
+| Validation messages | They depend on the current form values. |
+| Saving and save errors | They apply to a single save attempt. |
+
 ## State map
 
 | State | Screens | Scope |
