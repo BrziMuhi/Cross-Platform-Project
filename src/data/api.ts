@@ -22,7 +22,16 @@ export function getPrayer(id: string): Prayer | undefined {
   return prayers.find((prayer) => prayer.id === id);
 }
 
-let nextId = Math.max(0, ...prayers.map(prayer => Number(prayer.id) || 0)) + 1;
+function nextPrayerId() {
+  return prayers.reduce((max, prayer) => Math.max(max, Number(prayer.id) || 0), 0) + 1;
+}
+
+let nextId = nextPrayerId();
+
+export function restorePrayers(saved: Prayer[]) {
+  prayers.splice(0, prayers.length, ...saved);
+  nextId = nextPrayerId();
+}
 
 export async function savePrayer(data: Omit<Prayer, 'id' | 'userId' | 'date' | 'photoUrl'>): Promise<Prayer> {
   await wait(600);
