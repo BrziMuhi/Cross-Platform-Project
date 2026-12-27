@@ -74,6 +74,21 @@ The app will save the prayer list so additions, edits, status changes and deleti
 | Validation messages | They depend on the current form values. |
 | Saving and save errors | They apply to a single save attempt. |
 
+## Restart test
+
+The simulated restart used two separate Node.js processes and the web version of AsyncStorage. The first process added Evening Adhkar, changed Morning Adhkar to five repetitions with a late status, and deleted Quran Reading. The second process restored all three changes from local storage.
+
+| Statistics | Before restart | After restart |
+| --- | ---: | ---: |
+| Total | 7 | 7 |
+| Completed | 4 | 4 |
+| On time | 3 | 3 |
+| Late | 1 | 1 |
+| Missed | 1 | 1 |
+| Pending | 2 | 2 |
+
+The Expo Go phone test is still pending. Repeat the three changes, note the statistics, swipe Expo Go away from recent apps, then reopen the project and compare the list and counts.
+
 ## State map
 
 | State | Screens | Scope |
