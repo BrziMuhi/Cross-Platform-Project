@@ -46,7 +46,7 @@ export default function HomeScreen() {
   const cardWidth = (width - 2 * Spacing.md - (columns - 1) * Spacing.md) / columns;
 
   const prayers = usePrayersStore((s) => s.prayers);
-  const status = usePrayersStore((s) => s.status);
+  const hydrated = usePrayersStore((s) => s.hydrated);
   const deletePrayer = usePrayersStore((s) => s.deletePrayer);
   const setPrayerStatus = usePrayersStore((s) => s.setPrayerStatus);
   const [filter, setFilter] = useState<Filter>('all');
@@ -88,7 +88,7 @@ export default function HomeScreen() {
     setPrayerStatus(id, status);
   }
 
-  if (status === 'loading') {
+  if (!hydrated) {
     return (
       <View style={[styles.center, { backgroundColor: theme.background }]}>
         <ActivityIndicator size="large" color={theme.primary} />

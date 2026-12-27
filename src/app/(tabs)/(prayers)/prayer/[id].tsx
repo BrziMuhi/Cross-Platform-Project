@@ -11,7 +11,7 @@ export default function PrayerDetailsScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const prayer = usePrayer(id);
-  const status = usePrayersStore((s) => s.status);
+  const hydrated = usePrayersStore((s) => s.hydrated);
 
   function backToList() {
     // Opened directly from its address there is no history to go back to.
@@ -22,7 +22,7 @@ export default function PrayerDetailsScreen() {
     }
   }
 
-  if (status !== 'ready') {
+  if (!hydrated) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.background }}>
         <ActivityIndicator size="large" color={theme.primary} />

@@ -9,7 +9,7 @@ type PrayerData = Omit<Prayer, 'id' | 'userId' | 'date' | 'photoUrl'>;
 
 type PrayersState = {
   prayers: Prayer[];
-  status: 'loading' | 'ready';
+  hydrated: boolean;
   addPrayer: (data: PrayerData) => void;
   updatePrayer: (id: string, data: PrayerData) => void;
   deletePrayer: (id: string) => void;
@@ -20,7 +20,7 @@ export const usePrayersStore = create<PrayersState>()(
   persist(
     (set) => ({
       prayers: initialPrayers,
-      status: 'loading',
+      hydrated: false,
       addPrayer: (data) => {
         const prayer: Prayer = {
           ...data,
@@ -50,11 +50,9 @@ export const usePrayersStore = create<PrayersState>()(
       storage: createJSONStorage(() => AsyncStorage),
       partialize: (state) => ({ prayers: state.prayers }),
       version: 1,
-      merge: (saved, current) => ({
-        ...current,
-        ...(saved as Pick<PrayersState, 'prayers'> | undefined),
-        status: 'ready',
-      }),
+      onRehydrateStorage: () => () => {
+        usePrayersStore.setState({ hydrated: true });
+      },
     },
   ),
 );

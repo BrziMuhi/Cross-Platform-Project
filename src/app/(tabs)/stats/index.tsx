@@ -9,10 +9,10 @@ import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-nat
 
 export default function StatsScreen() {
   const theme = useTheme();
-  const { prayers, status } = usePrayersStore(
-    useShallow((s) => ({ prayers: s.prayers, status: s.status }))
+  const { prayers, hydrated } = usePrayersStore(
+    useShallow((s) => ({ prayers: s.prayers, hydrated: s.hydrated }))
   );
-  if (status === 'loading') {
+  if (!hydrated) {
     return (
       <View style={[styles.center, { backgroundColor: theme.background }]}>
         <ActivityIndicator size="large" color={theme.primary} />
