@@ -10,6 +10,7 @@ type PrayerData = Omit<Prayer, 'id' | 'userId' | 'date' | 'photoUrl'>;
 type PrayersState = {
   prayers: Prayer[];
   hydrated: boolean;
+  resetPrayers: () => Promise<void>;
   addPrayer: (data: PrayerData) => void;
   updatePrayer: (id: string, data: PrayerData) => void;
   deletePrayer: (id: string) => void;
@@ -21,6 +22,9 @@ export const usePrayersStore = create<PrayersState>()(
     (set) => ({
       prayers: initialPrayers,
       hydrated: false,
+      resetPrayers: async () => {
+        await set({ prayers: initialPrayers });
+      },
       addPrayer: (data) => {
         const prayer: Prayer = {
           ...data,
