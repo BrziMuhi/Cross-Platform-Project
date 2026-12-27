@@ -5,30 +5,17 @@ import { useTheme } from '@/hooks/use-theme';
 import { todayKey } from '@/utils/date';
 import { Link } from 'expo-router';
 import { useShallow } from 'zustand/react/shallow';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 export default function StatsScreen() {
   const theme = useTheme();
   const { prayers, status } = usePrayersStore(
     useShallow((s) => ({ prayers: s.prayers, status: s.status }))
   );
-  const load = usePrayersStore((s) => s.load);
-
-  if (status === 'idle' || status === 'loading') {
+  if (status === 'loading') {
     return (
       <View style={[styles.center, { backgroundColor: theme.background }]}>
         <ActivityIndicator size="large" color={theme.primary} />
-      </View>
-    );
-  }
-
-  if (status === 'error') {
-    return (
-      <View style={[styles.center, { backgroundColor: theme.background }]}>
-        <Text style={{ color: theme.text }}>Could not load prayers</Text>
-        <Pressable onPress={() => void load()} accessibilityRole="button">
-          <Text style={{ color: theme.primary }}>Try again</Text>
-        </Pressable>
       </View>
     );
   }

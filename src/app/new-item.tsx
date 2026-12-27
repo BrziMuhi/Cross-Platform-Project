@@ -12,7 +12,7 @@ export default function NewItemScreen() {
       initialValues={emptyPrayerForm}
       submitLabel="Save prayer"
       onSubmit={async values => {
-        await addPrayer(toPrayerData(values));
+        addPrayer(toPrayerData(values));
         if (router.canGoBack()) router.back();
         else router.replace('/');
       }}

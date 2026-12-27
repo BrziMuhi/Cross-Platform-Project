@@ -3,7 +3,7 @@ import FilterChip from '@/components/FilterChip';
 import PrayerCalendar from '@/components/PrayerCalendar';
 import PrayerCard from '@/components/PrayerCard';
 import SummaryRow from '@/components/SummaryRow';
-import { FontSize, Radius, Spacing } from '@/constants/theme';
+import { FontSize, Spacing } from '@/constants/theme';
 import { usePrayersStore } from '@/store/prayers-store';
 import { useTheme } from '@/hooks/use-theme';
 import type { Prayer, PrayerCategory, PrayerStatus } from '@/types';
@@ -14,7 +14,6 @@ import {
   ActivityIndicator,
   Alert,
   FlatList,
-  Pressable,
   StyleSheet,
   Text,
   useWindowDimensions,
@@ -48,11 +47,8 @@ export default function HomeScreen() {
 
   const prayers = usePrayersStore((s) => s.prayers);
   const status = usePrayersStore((s) => s.status);
-  const load = usePrayersStore((s) => s.load);
-  const refreshPrayers = usePrayersStore((s) => s.refresh);
   const deletePrayer = usePrayersStore((s) => s.deletePrayer);
   const setPrayerStatus = usePrayersStore((s) => s.setPrayerStatus);
-  const [refreshing, setRefreshing] = useState(false);
   const [filter, setFilter] = useState<Filter>('all');
 
   const [sort, setSort] = useState<Sort>('default');
@@ -92,44 +88,10 @@ export default function HomeScreen() {
     setPrayerStatus(id, status);
   }
 
-  async function refresh() {
-    setRefreshing(true);
-    try {
-      await refreshPrayers();
-    } catch {
-      // Keep the old items visible if the refresh fails.
-    } finally {
-      setRefreshing(false);
-    }
-  }
-
-  if (status === 'idle' || status === 'loading') {
+  if (status === 'loading') {
     return (
       <View style={[styles.center, { backgroundColor: theme.background }]}>
         <ActivityIndicator size="large" color={theme.primary} />
-      </View>
-    );
-  }
-
-  if (status === 'error') {
-    return (
-      <View style={[styles.center, { backgroundColor: theme.background }]}>
-        <Text style={[styles.errorText, { color: theme.text }]}>
-          Could not load prayers
-        </Text>
-        <Pressable
-          onPress={() => void load()}
-          accessibilityRole="button"
-          style={({ pressed }) => [
-            styles.button,
-            { backgroundColor: theme.primary },
-            pressed && { opacity: 0.7 },
-          ]}
-        >
-          <Text style={[styles.buttonText, { color: theme.onPrimary }]}>
-            Try again
-          </Text>
-        </Pressable>
       </View>
     );
   }
@@ -142,8 +104,6 @@ export default function HomeScreen() {
       style={{ backgroundColor: theme.background }}
       data={visible}
       keyExtractor={(prayer) => prayer.id}
-      refreshing={refreshing}
-      onRefresh={refresh}
       renderItem={({ item }) => (
         <PrayerCard
           prayer={item}
@@ -244,18 +204,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: Spacing.md,
     padding: Spacing.lg,
-  },
-  errorText: {
-    fontSize: FontSize.body,
-    textAlign: 'center',
-  },
-  button: {
-    paddingHorizontal: Spacing.lg,
-    paddingVertical: Spacing.sm,
-    borderRadius: Radius.pill,
-  },
-  buttonText: {
-    fontSize: FontSize.body,
-    fontWeight: '600',
   },
 });

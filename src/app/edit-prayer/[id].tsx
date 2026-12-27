@@ -37,7 +37,7 @@ export default function EditPrayerScreen() {
       initialValues={toFormValues(prayer)}
       submitLabel="Save changes"
       onSubmit={async values => {
-        await updatePrayer(id, toPrayerData(values));
+        updatePrayer(id, toPrayerData(values));
         if (router.canGoBack()) router.back();
         else router.replace('/');
       }}

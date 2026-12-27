@@ -1,4 +1,4 @@
-import { deletePrayer, fetchPrayers, restorePrayers, savePrayer, setPrayerStatus, updatePrayer } from '@/data/api';
+import { todayKey } from '@/utils/date';
 import { prayers as initialPrayers } from '@/data/prayers';
 import type { Prayer } from '@/types';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -9,53 +9,37 @@ type PrayerData = Omit<Prayer, 'id' | 'userId' | 'date' | 'photoUrl'>;
 
 type PrayersState = {
   prayers: Prayer[];
-  status: 'idle' | 'loading' | 'error' | 'ready';
-  load: () => Promise<void>;
-  refresh: () => Promise<void>;
-  addPrayer: (data: PrayerData) => Promise<void>;
-  updatePrayer: (id: string, data: PrayerData) => Promise<void>;
+  status: 'loading' | 'ready';
+  addPrayer: (data: PrayerData) => void;
+  updatePrayer: (id: string, data: PrayerData) => void;
   deletePrayer: (id: string) => void;
   setPrayerStatus: (id: string, status: Prayer['status']) => void;
 };
 
 export const usePrayersStore = create<PrayersState>()(
   persist(
-    (set, get, store) =>     ({
-      prayers: [...initialPrayers],
-      status: 'idle',
-      load: async () => {
-        if (get().status === 'loading') return;
-        await store.persist.rehydrate();
-        restorePrayers(get().prayers);
-        set({ status: 'loading' });
-        try {
-          const prayers = await fetchPrayers();
-          set({ prayers, status: 'ready' });
-        } catch {
-          set({ status: 'error' });
-        }
+    (set) => ({
+      prayers: initialPrayers,
+      status: 'loading',
+      addPrayer: (data) => {
+        const prayer: Prayer = {
+          ...data,
+          id: String(Date.now()),
+          userId: 'demo-user',
+          date: todayKey(),
+          photoUrl: 'https://picsum.photos/seed/prayer/600/400',
+        };
+        set((state) => ({ prayers: [prayer, ...state.prayers] }));
       },
-      refresh: async () => {
-        if (get().status === 'loading') return;
-        const prayers = await fetchPrayers();
-        set({ prayers, status: 'ready' });
-      },
-      addPrayer: async (data) => {
-        const prayer = await savePrayer(data);
-        set((state) => ({ prayers: [prayer, ...state.prayers.filter((p) => p.id !== prayer.id)] }));
-      },
-      updatePrayer: async (id, data) => {
-        const prayer = await updatePrayer(id, data);
+      updatePrayer: (id, data) => {
         set((state) => ({
-          prayers: state.prayers.map((p) => p.id === id ? prayer : p),
+          prayers: state.prayers.map((p) => p.id === id ? { ...p, ...data } : p),
         }));
       },
       deletePrayer: (id) => {
-        deletePrayer(id);
         set((state) => ({ prayers: state.prayers.filter((p) => p.id !== id) }));
       },
       setPrayerStatus: (id, status) => {
-        setPrayerStatus(id, status);
         set((state) => ({
           prayers: state.prayers.map((p) => p.id === id ? { ...p, status } : p),
         }));
@@ -66,7 +50,11 @@ export const usePrayersStore = create<PrayersState>()(
       storage: createJSONStorage(() => AsyncStorage),
       partialize: (state) => ({ prayers: state.prayers }),
       version: 1,
-      skipHydration: true,
+      merge: (saved, current) => ({
+        ...current,
+        ...(saved as Pick<PrayersState, 'prayers'> | undefined),
+        status: 'ready',
+      }),
     },
   ),
 );
