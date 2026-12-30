@@ -6,6 +6,7 @@ built for the Cross-Platform Development course at International Burch Universit
 ## Features
 
 - Light and dark theme from shared design tokens
+- Data saved on the device
 - Mark every prayer with one tap: **✓ On time**, **◷ Late** or **✕ Missed**
   (tap the selected button again to clear it back to *Not marked yet*)
 - Summary row counts On time / Late / Missed / Not marked for the selected day
